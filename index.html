@@ -182,7 +182,7 @@
       { text: "Are you speaking Chinese?" },
       { text: "Is she jogging?", image: "https://i.postimg.cc/XvmJWC3V/tep-6a-q4-jumping.png" },
       { text: "What’s she doing?", image: "https://i.postimg.cc/0NFQvwxP/tep-6a-q5-using-the-phone.png" },
-      { text: "What’s he wearing?", image: "https://i.postimg.cc/3wVRhv7y/tep-6a-q6-sarah-wearing.png" },
+      { text: "What’s she wearing?", image: "https://i.postimg.cc/3wVRhv7y/tep-6a-q6-sarah-wearing.png" },
       { text: "What are you wearing?" },
       { text: "Is he wearing a scarf?", image: "https://i.postimg.cc/HLRxmyH1/tep-6a-q8-wearing-scarf.png" },
       { text: "Are you wearing gloves?" },
@@ -190,7 +190,9 @@
     ];
 
     let idx = 0;
-    const revealed = new Array(questions.length).fill(false);
+
+    // Track which question images have been revealed (for this session)
+    let revealed = new Array(questions.length).fill(false);
 
     const counterEl = document.getElementById("counter");
     const questionEl = document.getElementById("question");
@@ -211,6 +213,7 @@
 
       if (q.image) {
         imgWrapEl.style.display = "flex";
+
         if (revealed[idx]) {
           revealBtn.style.display = "none";
           imageEl.style.display = "block";
@@ -223,6 +226,7 @@
       } else {
         imgWrapEl.style.display = "none";
         imageEl.style.display = "none";
+        imageEl.removeAttribute("src");
       }
 
       backBtn.disabled = idx === 0;
@@ -230,8 +234,11 @@
     }
 
     revealBtn.onclick = () => {
+      const q = questions[idx];
+      if (!q.image) return;
+
       revealed[idx] = true;
-      imageEl.src = questions[idx].image;
+      imageEl.src = q.image;
       revealBtn.style.display = "none";
       imageEl.style.display = "block";
       statusEl.textContent = "";
@@ -246,7 +253,13 @@
 
     backBtn.onclick = () => { if (idx > 0) { idx--; render(); } };
     nextBtn.onclick = () => { if (idx < questions.length - 1) { idx++; render(); } };
-    resetBtn.onclick = () => { idx = 0; render(); };
+
+    // Reset: go back to Q1 AND hide all images again (must re-reveal)
+    resetBtn.onclick = () => {
+      idx = 0;
+      revealed = new Array(questions.length).fill(false);
+      render();
+    };
 
     document.addEventListener("keydown", e => {
       if (e.key === "ArrowLeft") backBtn.click();
